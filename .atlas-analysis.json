@@ -1,0 +1,99 @@
+{
+  "projectType": "saas",
+  "projectName": "Frame",
+  "projectDescription": "A high-performance desktop media conversion application built with Tauri and FFmpeg for video, audio, and image transcoding.",
+  "theme": "willow",
+  "primaryColor": "#8B5CF6",
+  "lightColor": "#A78BFA",
+  "darkColor": "#7C3AED",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/video-conversion",
+              "features/audio-conversion",
+              "features/ai-upscaling",
+              "features/presets",
+              "features/batch-processing"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/video-codecs",
+              "guides/audio-codecs",
+              "guides/hardware-acceleration",
+              "guides/quality-settings",
+              "guides/metadata-management",
+              "guides/advanced-options"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/building-from-source",
+              "development/architecture",
+              "development/contributing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Backend API",
+            "pages": [
+              "api/overview",
+              "api/conversion",
+              "api/probe",
+              "api/manager"
+            ]
+          },
+          {
+            "group": "Frontend Services",
+            "pages": [
+              "api/services/conversion",
+              "api/services/presets",
+              "api/services/config"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Multi-format video and audio conversion with FFmpeg",
+    "Hardware-accelerated encoding (NVIDIA NVENC, Apple VideoToolbox)",
+    "AI-powered video upscaling with Real-ESRGAN",
+    "Concurrent task processing with configurable queue manager",
+    "Reusable conversion presets and profiles",
+    "Real-time progress tracking and FFmpeg log streaming",
+    "Stream copy/remux mode for fast editing without re-encoding",
+    "Multi-language interface with internationalization support"
+  ],
+  "publicApiSurface": [
+    "queue_conversion - Queue a media conversion task",
+    "pause_conversion - Pause an active conversion",
+    "resume_conversion - Resume a paused conversion",
+    "cancel_conversion - Cancel a running conversion",
+    "probe_media - Extract metadata from media files",
+    "get_max_concurrency - Get maximum concurrent tasks",
+    "set_max_concurrency - Update maximum concurrent tasks",
+    "ConversionManager - Async task queue manager",
+    "ConversionConfig - Configuration interface for conversions",
+    "PresetDefinition - Reusable conversion profile structure"
+  ]
+}
