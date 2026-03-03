@@ -1,0 +1,661 @@
+---
+title: Metadata Management
+description: Preserve, clean, or replace video and audio metadata in Frame
+---
+
+# Metadata Management
+
+Frame provides comprehensive metadata management capabilities, allowing you to preserve original metadata, strip it completely, or replace it with custom values. This guide covers all three metadata modes and supported fields.
+
+## Metadata Modes
+
+Frame supports three metadata handling modes through the `MetadataConfig` type:
+
+```typescript
+interface MetadataConfig {
+  mode: 'preserve' | 'clean' | 'replace';
+  title?: string;
+  artist?: string;
+  album?: string;
+  genre?: string;
+  date?: string;
+  comment?: string;
+}
+```
+
+<Tabs>
+  <Tab title="Preserve Mode">
+    ### Preserve Metadata
+
+    **Mode:** `mode: "preserve"`
+
+    Preserves all metadata from the source file and optionally adds or overwrites specific fields.
+
+    #### How It Works
+    - All existing metadata tags are copied to the output file
+    - Any fields specified in the config will **overwrite** existing values
+    - Empty fields are ignored (existing values preserved)
+    - Default mode for most Frame presets
+
+    #### Use Cases
+    - Maintaining original file information
+    - Preserving creation date, camera info, location data
+    - Keeping audio tags (artist, album, etc.)
+    - Adding supplementary metadata while keeping original tags
+
+    #### Configuration
+
+    **Preserve all metadata (no changes):**
+    ```json
+    {
+      "metadata": {
+        "mode": "preserve"
+      }
+    }
+    ```
+
+    **Preserve metadata but update title:**
+    ```json
+    {
+      "metadata": {
+        "mode": "preserve",
+        "title": "Updated Title"
+      }
+    }
+    ```
+
+    #### FFmpeg Implementation
+    ```bash
+    # Preserves all metadata by default (no flags needed)
+    # Adds/overwrites specific fields if provided:
+    -metadata title="Updated Title"
+    ```
+
+    <Note>
+    Preserve mode is ideal for personal media libraries where you want to maintain all original information like dates, camera settings, and location data.
+    </Note>
+  </Tab>
+
+  <Tab title="Clean Mode">
+    ### Clean Metadata
+
+    **Mode:** `mode: "clean"`
+
+    Removes all metadata from the output file, creating a "clean" file with no tags.
+
+    #### How It Works
+    - All metadata is stripped from the output
+    - Results in slightly smaller file size
+    - Removes potentially sensitive information
+    - Specified fields in the config are **ignored** (all metadata removed)
+
+    #### Use Cases
+    - **Privacy protection** - remove camera info, GPS location, dates
+    - **Public sharing** - social media, web uploads
+    - **Minimizing file size** - every byte counts
+    - **Avoiding metadata conflicts** - starting fresh
+    - **Removing identifying information**
+
+    #### Configuration
+
+    ```json
+    {
+      "metadata": {
+        "mode": "clean"
+      }
+    }
+    ```
+
+    #### FFmpeg Implementation
+    ```bash
+    -map_metadata -1
+    ```
+
+    #### What Gets Removed
+    - Title, artist, album, genre
+    - Creation date and time
+    - Camera make and model
+    - GPS coordinates
+    - Software/encoder information
+    - Copyright information
+    - Custom metadata fields
+
+    <Warning>
+    Clean mode removes **all** metadata including creation dates. This is irreversible. Consider using "preserve" mode if you might need this information later.
+    </Warning>
+
+    #### Example Use: Privacy Protection
+
+    When sharing videos online, metadata can reveal:
+    - Your exact location (GPS coordinates)
+    - When the video was recorded
+    - What device/camera you used
+    - Your name (if stored in metadata)
+
+    **Solution:** Use clean mode for all public sharing.
+
+    <Note>
+    Frame's social media presets (TikTok, YouTube, Discord, X) use clean mode by default to protect your privacy.
+    </Note>
+  </Tab>
+
+  <Tab title="Replace Mode">
+    ### Replace Metadata
+
+    **Mode:** `mode: "replace"`
+
+    Removes all existing metadata and replaces it with only the fields you specify.
+
+    #### How It Works
+    - All existing metadata is stripped first
+    - Only specified fields are added to the output
+    - Empty fields are ignored (not added)
+    - Gives you complete control over output metadata
+
+    #### Use Cases
+    - Creating custom metadata from scratch
+    - Music/audio production workflows
+    - Standardizing metadata across a collection
+    - Removing unwanted tags while adding specific information
+    - Creating clean, professional deliverables
+
+    #### Configuration
+
+    ```json
+    {
+      "metadata": {
+        "mode": "replace",
+        "title": "My Video Title",
+        "artist": "Creator Name",
+        "date": "2024",
+        "comment": "Created with Frame"
+      }
+    }
+    ```
+
+    **Result:** Output file contains **only** these four metadata fields.
+
+    #### FFmpeg Implementation
+    ```bash
+    -map_metadata -1 \
+    -metadata title="My Video Title" \
+    -metadata artist="Creator Name" \
+    -metadata date="2024" \
+    -metadata comment="Created with Frame"
+    ```
+
+    #### Example: Music Production
+
+    Preparing an audio track for distribution:
+    ```json
+    {
+      "metadata": {
+        "mode": "replace",
+        "title": "Track Name",
+        "artist": "Artist Name",
+        "album": "Album Title",
+        "genre": "Electronic",
+        "date": "2024"
+      }
+    }
+    ```
+
+    <Note>
+    Replace mode is perfect for professional deliverables where you want exact control over what metadata is present.
+    </Note>
+  </Tab>
+</Tabs>
+
+## Supported Metadata Fields
+
+Frame supports the following standard metadata fields, compatible with most containers:
+
+<Accordion title="Title">
+  ### Title
+
+  **Field:** `title`
+  
+  **Type:** String
+
+  #### Description
+  The title or name of the video/audio content.
+
+  #### Use Cases
+  - Video title for media libraries
+  - Song/track name for audio files
+  - Episode name for TV shows
+  - Descriptive name for recordings
+
+  #### Examples
+  ```json
+  "title": "Vacation 2024 - Day 1"
+  "title": "Interview with John Doe"
+  "title": "Awesome Track Name"
+  ```
+
+  #### Container Support
+  All major containers: MP4, MKV, MOV, WebM, MP3, FLAC, etc.
+</Accordion>
+
+<Accordion title="Artist">
+  ### Artist
+
+  **Field:** `artist`
+  
+  **Type:** String
+
+  #### Description
+  The creator, performer, or artist of the content.
+
+  #### Use Cases
+  - Music artist/band name
+  - Video creator/channel name
+  - Performer name
+  - Content producer
+
+  #### Examples
+  ```json
+  "artist": "The Beatles"
+  "artist": "Creator Channel Name"
+  "artist": "John Doe"
+  ```
+
+  #### Music Players
+  Used by music players to group tracks by artist and display in "now playing" info.
+
+  #### Container Support
+  All major audio and video containers
+</Accordion>
+
+<Accordion title="Album">
+  ### Album
+
+  **Field:** `album`
+  
+  **Type:** String
+
+  #### Description
+  The album, collection, or series name.
+
+  #### Use Cases
+  - Music album title
+  - Video series name
+  - Collection or compilation name
+  - TV show title
+
+  #### Examples
+  ```json
+  "album": "Abbey Road"
+  "album": "Vacation 2024"
+  "album": "Podcast Series Name"
+  ```
+
+  #### Music Libraries
+  Music players use this to group tracks into albums and display album artwork.
+
+  #### Container Support
+  All major containers, especially important for audio formats
+</Accordion>
+
+<Accordion title="Genre">
+  ### Genre
+
+  **Field:** `genre`
+  
+  **Type:** String
+
+  #### Description
+  The genre or category of the content.
+
+  #### Use Cases
+  - Music genre classification
+  - Video category
+  - Content type designation
+  - Library organization
+
+  #### Common Music Genres
+  ```json
+  "genre": "Rock"
+  "genre": "Electronic"
+  "genre": "Jazz"
+  "genre": "Classical"
+  "genre": "Hip Hop"
+  "genre": "Podcast"
+  ```
+
+  #### Video Genres
+  ```json
+  "genre": "Documentary"
+  "genre": "Tutorial"
+  "genre": "Vlog"
+  "genre": "Music Video"
+  ```
+
+  #### Container Support
+  All major containers
+</Accordion>
+
+<Accordion title="Date">
+  ### Date
+
+  **Field:** `date`
+  
+  **Type:** String
+
+  #### Description
+  The creation, recording, or release date.
+
+  #### Format Options
+  - Year only: `"2024"`
+  - Full date: `"2024-03-15"`
+  - Full timestamp: `"2024-03-15T14:30:00"`
+
+  #### Use Cases
+  - Recording date
+  - Release date
+  - Publishing date
+  - Copyright year
+
+  #### Examples
+  ```json
+  "date": "2024"
+  "date": "2024-03-15"
+  "date": "2024-03-15T14:30:00"
+  ```
+
+  #### Notes
+  - Different from file system dates (creation/modified)
+  - Preserved across file copies and conversions
+  - Used by media libraries for sorting/filtering
+
+  #### Container Support
+  All major containers
+</Accordion>
+
+<Accordion title="Comment">
+  ### Comment
+
+  **Field:** `comment`
+  
+  **Type:** String
+
+  #### Description
+  Free-form text for additional information, notes, or descriptions.
+
+  #### Use Cases
+  - Video description
+  - Production notes
+  - Credits
+  - Additional information
+  - Custom metadata
+
+  #### Examples
+  ```json
+  "comment": "Encoded with Frame on 2024-03-15"
+  "comment": "Original camera: Sony A7III, Shot in 4K 60fps"
+  "comment": "Copyright 2024 - All Rights Reserved"
+  "comment": "Mastered by John Doe Studios"
+  ```
+
+  #### Length Limits
+  Most containers support very long comment fields (1000+ characters), but keep it reasonable for compatibility.
+
+  #### Container Support
+  All major containers
+</Accordion>
+
+## Metadata Mode Comparison
+
+| Mode | Preserves Original | Removes Original | Adds Custom | Use Case |
+|------|-------------------|------------------|-------------|----------|
+| **Preserve** | ✓ | ✗ | ✓ (overwrites) | Personal libraries, keeping info |
+| **Clean** | ✗ | ✓ | ✗ | Privacy, public sharing |
+| **Replace** | ✗ | ✓ | ✓ (only specified) | Professional delivery, custom tags |
+
+## Practical Examples
+
+<Tabs>
+  <Tab title="Personal Archive">
+    ### Archiving Personal Videos
+
+    Preserve all original metadata from camera:
+
+    ```json
+    {
+      "metadata": {
+        "mode": "preserve"
+      }
+    }
+    ```
+
+    **Preserves:**
+    - Recording date/time
+    - Camera make/model
+    - GPS location (if present)
+    - All original tags
+
+    **Perfect for:**
+    - Family videos
+    - Travel footage
+    - Personal memories
+    - Maintaining history
+  </Tab>
+
+  <Tab title="Social Media Upload">
+    ### Preparing for Public Sharing
+
+    Remove all metadata for privacy:
+
+    ```json
+    {
+      "metadata": {
+        "mode": "clean"
+      }
+    }
+    ```
+
+    **Removes:**
+    - GPS location
+    - Recording device info
+    - Personal information
+    - Dates and times
+
+    **Perfect for:**
+    - YouTube uploads
+    - TikTok/Instagram
+    - Twitter/X posts
+    - Public sharing
+
+    <Note>
+    Frame's social media presets (TikTok, X, Discord) automatically use clean mode.
+    </Note>
+  </Tab>
+
+  <Tab title="Music Distribution">
+    ### Professional Music Release
+
+    Replace metadata with professional tags:
+
+    ```json
+    {
+      "metadata": {
+        "mode": "replace",
+        "title": "Song Title",
+        "artist": "Artist Name",
+        "album": "Album Title",
+        "genre": "Electronic",
+        "date": "2024",
+        "comment": "© 2024 Record Label. All Rights Reserved."
+      }
+    }
+    ```
+
+    **Result:**
+    - Clean, professional metadata
+    - No extraneous information
+    - Proper artist/album attribution
+    - Copyright notice
+
+    **Perfect for:**
+    - Music releases
+    - Professional audio
+    - Distribution platforms
+    - Client deliverables
+  </Tab>
+
+  <Tab title="Video Production">
+    ### Client Deliverable
+
+    Custom metadata for professional delivery:
+
+    ```json
+    {
+      "metadata": {
+        "mode": "replace",
+        "title": "Project Name - Final Cut",
+        "artist": "Production Company Name",
+        "date": "2024-03-15",
+        "comment": "Delivered to Client Name. HD ProRes export."
+      }
+    }
+    ```
+
+    **Perfect for:**
+    - Client deliverables
+    - Professional projects
+    - Production archives
+    - Clear documentation
+  </Tab>
+</Tabs>
+
+## Privacy Considerations
+
+<Warning>
+Video and audio files can contain sensitive metadata that you may not want to share publicly.
+</Warning>
+
+### Common Privacy Risks
+
+<Accordion title="GPS Location Data">
+  ### GPS Coordinates in Metadata
+
+  **Risk:** Your exact filming location is embedded in the file.
+
+  **How it happens:**
+  - Smartphones and cameras with GPS
+  - Automatically tagged during recording
+  - Precise latitude/longitude coordinates
+  - Can pinpoint your home, workplace, or other locations
+
+  **Example metadata:**
+  ```
+  GPSLatitude: 37°46'30.0"N
+  GPSLongitude: 122°25'00.0"W
+  ```
+
+  **Protection:** Use `clean` or `replace` mode for any public sharing.
+</Accordion>
+
+<Accordion title="Recording Date/Time">
+  ### Timestamps
+
+  **Risk:** Reveals when content was created, potentially exposing patterns.
+
+  **Information exposed:**
+  - Exact date and time of recording
+  - Can reveal when you're away from home
+  - May conflict with public statements
+  - Can be used to establish timelines
+
+  **Protection:** Use `clean` mode to remove all timestamps.
+</Accordion>
+
+<Accordion title="Device Information">
+  ### Camera/Phone Details
+
+  **Risk:** Reveals what equipment you own.
+
+  **Information exposed:**
+  - Camera make and model
+  - Phone type
+  - Software versions
+  - Serial numbers (rare but possible)
+
+  **Example:**
+  ```
+  Make: Apple
+  Model: iPhone 14 Pro
+  Software: iOS 17.2
+  ```
+
+  **Protection:** Use `clean` mode to strip device info.
+</Accordion>
+
+<Accordion title="Personal Information">
+  ### Author/Creator Fields
+
+  **Risk:** Your name or username may be embedded.
+
+  **How it happens:**
+  - Computer username stored in metadata
+  - Software registration name
+  - Camera owner name settings
+  - Editor/creator fields
+
+  **Protection:** 
+  - Use `clean` mode for anonymous sharing
+  - Use `replace` mode to set custom creator name
+</Accordion>
+
+### Privacy Best Practices
+
+**For Public Sharing (Social Media, Web):**
+```json
+{
+  "metadata": {
+    "mode": "clean"
+  }
+}
+```
+
+**For Personal Archives:**
+```json
+{
+  "metadata": {
+    "mode": "preserve"
+  }
+}
+```
+
+**For Professional Delivery:**
+```json
+{
+  "metadata": {
+    "mode": "replace",
+    "title": "Project Name",
+    "artist": "Company Name"
+  }
+}
+```
+
+## Container Compatibility
+
+Not all containers support all metadata fields equally:
+
+| Container | Full Metadata Support | Notes |
+|-----------|----------------------|-------|
+| **MP4** | ✓ | Excellent support for all fields |
+| **MKV** | ✓ | Extensive metadata support |
+| **MOV** | ✓ | Apple-specific tags also supported |
+| **MP3** | ✓ | ID3 tags (music metadata standard) |
+| **FLAC** | ✓ | Vorbis comments (music metadata) |
+| **M4A** | ✓ | iTunes-compatible metadata |
+| **WebM** | Partial | Limited metadata support |
+| **WAV** | Limited | Basic metadata only |
+| **GIF** | ✗ | No metadata support |
+
+## See Also
+
+- [Audio Codecs](/guides/audio-codecs) - Audio-specific metadata considerations
+- [Advanced Options](/guides/advanced-options) - Stream copy mode and metadata preservation
+- [Video Codecs](/guides/video-codecs) - Container compatibility for metadata

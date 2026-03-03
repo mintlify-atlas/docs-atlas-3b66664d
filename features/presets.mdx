@@ -1,0 +1,551 @@
+---
+title: 'Presets'
+description: 'Save, load, and manage reusable conversion profiles for quick access to your favorite settings'
+---
+
+Presets allow you to save conversion configurations as reusable profiles. Frame includes built-in presets for common use cases and supports custom user-defined presets.
+
+## Preset Structure
+
+A preset contains a complete conversion configuration:
+
+```typescript
+interface PresetDefinition {
+  id: string;                    // Unique identifier (UUID for custom presets)
+  name: string;                  // Display name
+  config: ConversionConfig;      // Complete conversion settings
+  builtIn?: boolean;             // True for built-in presets (read-only)
+}
+```
+
+**Type definition** (types.ts:131-136):
+```typescript
+export interface PresetDefinition {
+  id: string;
+  name: string;
+  config: ConversionConfig;
+  builtIn?: boolean;
+}
+```
+
+## Built-in Presets
+
+Frame includes 15 built-in presets covering common conversion scenarios (presets.ts:9-633).
+
+### General Purpose
+
+<AccordionGroup>
+  <Accordion title="Balanced MP4">
+    **ID:** `balanced-mp4`
+    
+    General-purpose H.264 encoding with balanced quality and file size.
+    
+    ```typescript
+    {
+      container: 'mp4',
+      videoCodec: 'libx264',
+      videoBitrateMode: 'crf',
+      crf: 23,
+      preset: 'medium',
+      audioCodec: 'aac',
+      audioBitrate: '128'
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Archive H.265">
+    **ID:** `archive-hq`
+    
+    High-quality H.265 encoding for long-term storage with excellent compression.
+    
+    ```typescript
+    {
+      container: 'mkv',
+      videoCodec: 'libx265',
+      videoBitrateMode: 'crf',
+      crf: 18,
+      preset: 'slow',
+      audioCodec: 'ac3',
+      audioBitrate: '192',
+      scalingAlgorithm: 'lanczos'
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Web Share">
+    **ID:** `web-share`
+    
+    WebM format with VP9 and Opus for web compatibility.
+    
+    ```typescript
+    {
+      container: 'webm',
+      videoCodec: 'vp9',
+      videoBitrateMode: 'crf',
+      crf: 30,
+      resolution: '720p',
+      audioCodec: 'libopus',
+      audioBitrate: '96',
+      audioChannels: 'stereo'
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### GIF Presets
+
+<AccordionGroup>
+  <Accordion title="GIF Web Small">
+    **ID:** `gif-web-small`
+    
+    Optimized for web use with reduced dimensions and color palette.
+    
+    ```typescript
+    {
+      container: 'gif',
+      resolution: 'custom',
+      customWidth: '640',
+      customHeight: '360',
+      fps: '12',
+      gifColors: 128,
+      gifDither: 'sierra2_4a'
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="GIF High Quality">
+    **ID:** `gif-quality`
+    
+    Higher quality with full color palette and better dithering.
+    
+    ```typescript
+    {
+      container: 'gif',
+      resolution: '720p',
+      fps: '15',
+      gifColors: 256,
+      gifDither: 'floyd_steinberg'
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Audio-Only Presets
+
+<AccordionGroup>
+  <Accordion title="Audio MP3">
+    **ID:** `audio-only`
+    
+    Standard MP3 audio extraction.
+    
+    ```typescript
+    {
+      container: 'mp3',
+      audioCodec: 'mp3',
+      audioBitrate: '128',
+      audioChannels: 'stereo'
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Audio FLAC (Lossless)">
+    **ID:** `audio-flac`
+    
+    Lossless audio compression.
+    
+    ```typescript
+    {
+      container: 'flac',
+      audioCodec: 'flac',
+      audioChannels: 'original'
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Audio ALAC (Apple)">
+    **ID:** `audio-alac`
+    
+    Apple Lossless for iTunes/Apple ecosystem.
+    
+    ```typescript
+    {
+      container: 'm4a',
+      audioCodec: 'alac',
+      audioChannels: 'original'
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Audio WAV (Lossless)">
+    **ID:** `audio-wav`
+    
+    Uncompressed PCM audio.
+    
+    ```typescript
+    {
+      container: 'wav',
+      audioCodec: 'pcm_s16le',
+      audioChannels: 'original'
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Social Media Presets
+
+<AccordionGroup>
+  <Accordion title="Social (TikTok/Reels)">
+    **ID:** `social-tiktok`
+    
+    Vertical video format optimized for TikTok, Instagram Reels, YouTube Shorts.
+    
+    ```typescript
+    {
+      container: 'mp4',
+      videoCodec: 'libx264',
+      videoBitrateMode: 'bitrate',
+      videoBitrate: '6000',
+      resolution: 'custom',
+      customWidth: '1080',
+      customHeight: '1920',
+      fps: '30',
+      audioNormalize: true,
+      scalingAlgorithm: 'lanczos',
+      preset: 'slow'
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="YouTube 1080p">
+    **ID:** `yt-1080p`
+    
+    Optimized for YouTube 1080p uploads.
+    
+    ```typescript
+    {
+      container: 'mp4',
+      videoCodec: 'libx264',
+      videoBitrateMode: 'bitrate',
+      videoBitrate: '10000',
+      resolution: '1080p',
+      audioCodec: 'aac',
+      audioBitrate: '320',
+      audioNormalize: true,
+      preset: 'slow'
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="YouTube 4K">
+    **ID:** `yt-4k`
+    
+    High bitrate 4K for YouTube.
+    
+    ```typescript
+    {
+      container: 'mp4',
+      videoCodec: 'libx264',
+      videoBitrateMode: 'bitrate',
+      videoBitrate: '40000',
+      resolution: 'custom',
+      customWidth: '3840',
+      customHeight: '2160',
+      audioCodec: 'aac',
+      audioBitrate: '320',
+      audioNormalize: true,
+      preset: 'slow'
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="X (Landscape)">
+    **ID:** `x-landscape`
+    
+    Optimized for Twitter/X landscape videos.
+    
+    ```typescript
+    {
+      container: 'mp4',
+      videoCodec: 'libx264',
+      videoBitrateMode: 'bitrate',
+      videoBitrate: '2500',
+      resolution: '720p',
+      fps: '30',
+      audioNormalize: true
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="X (Mobile/Portrait)">
+    **ID:** `x-portrait`
+    
+    Vertical format for Twitter/X mobile.
+    
+    ```typescript
+    {
+      container: 'mp4',
+      videoCodec: 'libx264',
+      videoBitrateMode: 'bitrate',
+      videoBitrate: '2000',
+      resolution: 'custom',
+      customWidth: '720',
+      customHeight: '1280',
+      fps: '30',
+      audioNormalize: true
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Discord">
+    **ID:** `discord`
+    
+    Optimized for Discord's 8MB free tier upload limit.
+    
+    ```typescript
+    {
+      container: 'mp4',
+      videoCodec: 'libx264',
+      videoBitrateMode: 'bitrate',
+      videoBitrate: '1000',
+      resolution: '720p',
+      fps: '30',
+      audioCodec: 'aac',
+      audioBitrate: '64',
+      audioNormalize: true,
+      preset: 'veryfast'
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Default Preset Configuration
+
+The default configuration is based on the "Balanced MP4" preset:
+
+**Implementation** (presets.ts:678-680):
+```typescript
+export function getDefaultConfig(): ConversionConfig {
+  return cloneConfig(DEFAULT_PRESETS[0].config);
+}
+```
+
+## Custom Presets
+
+### Creating Custom Presets
+
+Create a custom preset from the current configuration:
+
+```typescript
+import { createCustomPreset } from '$lib/services/presets';
+
+const preset = createCustomPreset('My Custom Preset', currentConfig);
+// Returns:
+// {
+//   id: 'uuid-v4',
+//   name: 'My Custom Preset',
+//   config: { ...currentConfig }
+// }
+```
+
+**Implementation** (presets.ts:666-672):
+```typescript
+export function createCustomPreset(name: string, config: ConversionConfig): PresetDefinition {
+  return {
+    id: uuidv4(),
+    name: name.trim() || 'Untitled Preset',
+    config: cloneConfig(config)
+  };
+}
+```
+
+### Saving Custom Presets
+
+Custom presets are persisted to disk using Tauri's plugin-store:
+
+```typescript
+import { saveCustomPresets } from '$lib/services/presets';
+
+await saveCustomPresets([preset1, preset2, preset3]);
+```
+
+**Implementation** (presets.ts:660-664):
+```typescript
+export async function saveCustomPresets(presets: PresetDefinition[]): Promise<void> {
+  const store = await getStore();
+  await store.set(PRESETS_KEY, presets);
+  await store.save();
+}
+```
+
+**Storage location:**
+- **Path:** `presets.dat` in the app data directory
+- **Format:** JSON serialized preset definitions
+- **Key:** `presets` (constant: `PRESETS_KEY`)
+
+### Loading Custom Presets
+
+```typescript
+import { loadCustomPresets } from '$lib/services/presets';
+
+const customPresets = await loadCustomPresets();
+// Returns: PresetDefinition[]
+```
+
+**Implementation** (presets.ts:649-658):
+```typescript
+export async function loadCustomPresets(): Promise<PresetDefinition[]> {
+  try {
+    const store = await getStore();
+    const presets = await store.get<PresetDefinition[]>(PRESETS_KEY);
+    return presets ?? [];
+  } catch (error) {
+    console.error('Failed to load presets from store', error);
+    return [];
+  }
+}
+```
+
+## Store Initialization
+
+The preset store is lazily initialized with defaults:
+
+**Implementation** (presets.ts:635-647):
+```typescript
+const STORE_PATH = 'presets.dat';
+const PRESETS_KEY = 'presets';
+
+let storePromise: Promise<Store> | null = null;
+
+async function getStore(): Promise<Store> {
+  if (!storePromise) {
+    storePromise = Store.load(STORE_PATH, {
+      defaults: {
+        [PRESETS_KEY]: []
+      }
+    });
+  }
+  return storePromise;
+}
+```
+
+## Configuration Cloning
+
+Presets use deep cloning to prevent mutations:
+
+**Implementation** (presets.ts:674-676):
+```typescript
+export function cloneConfig(config: ConversionConfig): ConversionConfig {
+  return JSON.parse(JSON.stringify(config));
+}
+```
+
+<Note>
+Cloning ensures that modifying a preset doesn't affect the original configuration or other presets.
+</Note>
+
+## Usage in Application
+
+Presets are typically used through the `usePresets` feature hook:
+
+```typescript
+import { usePresets } from '$lib/features/conversion/usePresets.svelte';
+
+const presets = usePresets();
+
+// Access all presets (built-in + custom)
+const allPresets = presets.all; // PresetDefinition[]
+
+// Access only custom presets
+const customPresets = presets.custom; // PresetDefinition[]
+
+// Apply a preset to current configuration
+presets.apply(presetId);
+
+// Save current config as preset
+presets.saveAs('My Preset Name');
+
+// Delete a custom preset
+presets.delete(presetId);
+```
+
+## Example: Creating a Preset Programmatically
+
+```typescript
+import { createCustomPreset, saveCustomPresets, loadCustomPresets } from '$lib/services/presets';
+import { getDefaultConfig } from '$lib/services/presets';
+
+// Start with default config
+const config = getDefaultConfig();
+
+// Customize settings
+config.container = 'mp4';
+config.videoCodec = 'libx265';
+config.videoBitrateMode = 'crf';
+config.crf = 20;
+config.resolution = '1080p';
+config.audioCodec = 'aac';
+config.audioBitrate = '192';
+config.audioNormalize = true;
+
+// Create preset
+const preset = createCustomPreset('My H.265 Profile', config);
+
+// Load existing custom presets
+const existing = await loadCustomPresets();
+
+// Add new preset and save
+await saveCustomPresets([...existing, preset]);
+```
+
+## Preset Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Descriptive Names" icon="tag">
+    Use clear, descriptive names that indicate the preset's purpose (e.g., "YouTube 1080p" instead of "Preset 1").
+  </Card>
+  <Card title="Version Control" icon="code-branch">
+    For team workflows, export presets to JSON and version control them.
+  </Card>
+  <Card title="Platform-Specific" icon="layer-group">
+    Create separate presets for each target platform (YouTube, TikTok, etc.).
+  </Card>
+  <Card title="Quality Tiers" icon="layer-group">
+    Maintain presets for different quality levels (low, medium, high, archive).
+  </Card>
+</CardGroup>
+
+## Importing/Exporting Presets
+
+While Frame doesn't provide built-in import/export UI, presets can be shared by:
+
+1. **Accessing the store file directly:**
+   - Location: App data directory `presets.dat`
+   - Format: JSON
+
+2. **Programmatic export:**
+   ```typescript
+   const presets = await loadCustomPresets();
+   const json = JSON.stringify(presets, null, 2);
+   // Write to file or clipboard
+   ```
+
+3. **Programmatic import:**
+   ```typescript
+   const importedPresets = JSON.parse(jsonString);
+   const existing = await loadCustomPresets();
+   await saveCustomPresets([...existing, ...importedPresets]);
+   ```
+
+## Related Features
+
+<CardGroup cols={2}>
+  <Card title="Video Conversion" icon="video" href="/features/video-conversion">
+    Configure video encoding settings
+  </Card>
+  <Card title="Audio Conversion" icon="volume" href="/features/audio-conversion">
+    Configure audio encoding settings
+  </Card>
+  <Card title="Batch Processing" icon="layer-group" href="/features/batch-processing">
+    Apply presets to multiple files
+  </Card>
+</CardGroup>

@@ -1,0 +1,265 @@
+---
+title: Building from Source
+description: Complete guide to building Frame from source code
+---
+
+This guide covers the complete process of building Frame from source, including all prerequisites, setup steps, and build commands.
+
+## Prerequisites
+
+Before building Frame, ensure you have the following tools installed:
+
+### Required Software
+
+- **Rust** - Install from [rust-lang.org](https://www.rust-lang.org/tools/install)
+- **Bun or Node.js** - Install Bun from [bun.sh](https://bun.sh/) (recommended) or Node.js
+- **Tauri Prerequisites** - Follow the platform-specific setup guide at [Tauri v2 Prerequisites](https://v2.tauri.app/start/prerequisites/)
+
+### Platform-Specific Dependencies
+
+<Tabs>
+  <Tab title="macOS">
+    macOS requires Xcode Command Line Tools:
+    ```bash
+    xcode-select --install
+    ```
+  </Tab>
+  <Tab title="Linux">
+    Ubuntu/Debian:
+    ```bash
+    sudo apt update
+    sudo apt install libwebkit2gtk-4.1-0 build-essential curl wget \
+      libayatana-appindicator3-dev librsvg2-dev libssl-dev \
+      gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+      gstreamer1.0-libav xdg-desktop-portal xdg-desktop-portal-gtk zenity
+    ```
+
+    Arch Linux:
+    ```bash
+    sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget \
+      libayatana-appindicator librsvg openssl \
+      gst-plugins-base gst-plugins-good gst-libav \
+      xdg-desktop-portal xdg-desktop-portal-gtk zenity
+    ```
+
+    Fedora:
+    ```bash
+    sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget \
+      libappindicator-gtk3-devel librsvg2-devel \
+      gstreamer1-plugins-base gstreamer1-plugins-good \
+      gstreamer1-libav xdg-desktop-portal xdg-desktop-portal-gtk zenity
+    ```
+  </Tab>
+  <Tab title="Windows">
+    Windows requires:
+    - Microsoft Visual Studio C++ Build Tools
+    - WebView2 (usually pre-installed on Windows 10/11)
+
+    Install via Visual Studio Installer or [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022)
+  </Tab>
+</Tabs>
+
+## Build Process
+
+<Steps>
+  <Step title="Clone the repository">
+    Clone Frame from GitHub:
+    ```bash
+    git clone https://github.com/66HEX/frame.git
+    cd frame
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    Install all frontend dependencies:
+    ```bash
+    bun install
+    ```
+
+    <Note>
+      If using npm instead of Bun, replace `bun` with `npm` in all commands.
+    </Note>
+  </Step>
+
+  <Step title="Setup FFmpeg binaries">
+    Frame requires FFmpeg and FFprobe sidecar binaries. Run the automated setup script:
+    ```bash
+    bun run setup:ffmpeg
+    ```
+
+    This script:
+    - Detects your platform and architecture
+    - Downloads the appropriate FFmpeg and FFprobe binaries
+    - Places them in `src-tauri/binaries/` directory
+    - Ensures correct permissions for execution
+
+    The binaries are platform-specific:
+    - macOS: `ffmpeg-aarch64-apple-darwin`, `ffprobe-aarch64-apple-darwin` (Apple Silicon) or x86_64 variants
+    - Linux: `ffmpeg-x86_64-unknown-linux-gnu`, `ffprobe-x86_64-unknown-linux-gnu`
+    - Windows: `ffmpeg-x86_64-pc-windows-msvc.exe`, `ffprobe-x86_64-pc-windows-msvc.exe`
+  </Step>
+
+  <Step title="Setup AI upscaler (optional)">
+    For Real-ESRGAN AI upscaling support, run:
+    ```bash
+    bun run setup:upscaler
+    ```
+
+    This script:
+    - Downloads the `realesrgan-ncnn-vulkan` binary for your platform
+    - Downloads required model files (`realesr-animevideov3-x2.bin`, `realesr-animevideov3-x2.param`, etc.)
+    - Places binaries in `src-tauri/binaries/`
+    - Places models in `src-tauri/resources/models/`
+
+    <Warning>
+      The upscaler requires Vulkan (Linux/Windows) or Metal (macOS) GPU support.
+    </Warning>
+  </Step>
+
+  <Step title="Build or run">
+    Choose development mode or production build:
+
+    ### Development Mode
+    Launch the app in development with hot reload:
+    ```bash
+    bun tauri dev
+    ```
+
+    This will:
+    - Start the Vite development server (frontend)
+    - Compile the Rust backend
+    - Launch the application window
+    - Enable hot module replacement for frontend changes
+
+    ### Production Build
+    Create an optimized production build:
+    ```bash
+    bun tauri build
+    ```
+
+    This generates:
+    - **macOS**: `.app` bundle and `.dmg` installer in `src-tauri/target/release/bundle/`
+    - **Linux**: `.AppImage`, `.deb`, or `.rpm` in `src-tauri/target/release/bundle/`
+    - **Windows**: `.exe` installer and `.msi` in `src-tauri\target\release\bundle\`
+
+    <Note>
+      The first build may take 10-15 minutes as Rust compiles all dependencies.
+    </Note>
+  </Step>
+</Steps>
+
+## Package Scripts Reference
+
+Frame's `package.json` provides these npm scripts:
+
+| Script | Description |
+|--------|-------------|
+| `setup:ffmpeg` | Download and install FFmpeg/FFprobe binaries |
+| `setup:upscaler` | Download and install Real-ESRGAN upscaler |
+| `tauri dev` | Run in development mode with hot reload |
+| `tauri build` | Create production build |
+| `dev` | Start Vite dev server only (frontend) |
+| `build` | Build frontend only |
+| `check` | Run Svelte type checking |
+| `lint` | Run ESLint on frontend code |
+| `format` | Format code with Prettier |
+
+## Build Customization
+
+### Build without Bundle
+To compile without creating installer packages:
+```bash
+bun tauri build --no-bundle
+```
+
+### Debug Build
+For a debug build with symbols (larger binary):
+```bash
+bun tauri build --debug
+```
+
+### Target Specific Platform
+```bash
+bun tauri build --target <triple>
+```
+
+Example targets:
+- `aarch64-apple-darwin` (macOS Apple Silicon)
+- `x86_64-apple-darwin` (macOS Intel)
+- `x86_64-unknown-linux-gnu` (Linux)
+- `x86_64-pc-windows-msvc` (Windows)
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="FFmpeg binaries not found">
+    Ensure you ran `bun run setup:ffmpeg` before building. Verify files exist:
+    ```bash
+    ls -la src-tauri/binaries/
+    ```
+
+    You should see `ffmpeg-*` and `ffprobe-*` files for your platform.
+  </Accordion>
+
+  <Accordion title="Rust compilation errors">
+    Update Rust to the latest version:
+    ```bash
+    rustup update
+    ```
+
+    Frame requires Rust Edition 2024. Check version:
+    ```bash
+    rustc --version  # Should be 1.85.0 or newer
+    ```
+  </Accordion>
+
+  <Accordion title="WebView2 errors on Windows">
+    Install or update WebView2 Runtime:
+    - Download from [Microsoft WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)
+    - Or install via: `winget install Microsoft.EdgeWebView2Runtime`
+  </Accordion>
+
+  <Accordion title="Linux: Application crashes on file selection">
+    This indicates missing GStreamer or WebKitGTK libraries. Install the full set of dependencies listed in the Linux tab above.
+
+    For KDE users, install `xdg-desktop-portal-kde` instead of `xdg-desktop-portal-gtk`.
+  </Accordion>
+</AccordionGroup>
+
+## Code Signing (macOS/Windows)
+
+<Note>
+  Frame releases are currently **unsigned**. Code signing requires:
+  - **macOS**: Apple Developer Program membership ($99/year)
+  - **Windows**: Code signing certificate ($300-700/year)
+
+  See [GitHub Sponsors](https://github.com/sponsors/66HEX) to support signing infrastructure.
+</Note>
+
+To sign builds yourself, configure in `src-tauri/tauri.conf.json`:
+
+<Tabs>
+  <Tab title="macOS">
+    ```json
+    "bundle": {
+      "macOS": {
+        "signingIdentity": "Developer ID Application: Your Name (TEAM_ID)"
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Windows">
+    Use `tauri-plugin-authenticode` or sign post-build with `signtool.exe`.
+  </Tab>
+</Tabs>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Architecture" icon="sitemap" href="/development/architecture">
+    Learn about Frame's Tauri v2 architecture
+  </Card>
+  <Card title="Contributing" icon="code-pull-request" href="/development/contributing">
+    Contribute to Frame development
+  </Card>
+</CardGroup>

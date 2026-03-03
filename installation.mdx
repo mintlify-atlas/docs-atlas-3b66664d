@@ -1,0 +1,266 @@
+---
+title: Installation
+description: Install Frame on macOS, Windows, or Linux using prebuilt binaries, package managers, or build from source
+---
+
+## Download Prebuilt Binaries
+
+The easiest way to get started with Frame is to download the latest release for your platform directly from GitHub.
+
+<Card title="Download Latest Release" icon="download" href="https://github.com/66HEX/frame/releases">
+  Get prebuilt binaries for macOS, Windows, and Linux
+</Card>
+
+<Warning>
+  **Unsigned Application Notice**
+  
+  Since Frame is currently unsigned, your operating system will flag it as an unverified application. Follow the platform-specific instructions below to run Frame on your system.
+</Warning>
+
+## Platform-Specific Installation
+
+<Tabs>
+  <Tab title="macOS">
+    ### macOS Installation
+
+    #### Option 1: Homebrew (Recommended)
+
+    Install and update Frame easily using the official Homebrew Tap:
+
+    <Steps>
+      <Step title="Add the Frame tap">
+        ```bash
+        brew tap 66HEX/frame
+        ```
+      </Step>
+      <Step title="Install Frame">
+        ```bash
+        brew install --cask frame
+        ```
+      </Step>
+      <Step title="Remove quarantine attribute">
+        Since the application is unsigned, macOS will flag the app and its sidecar binaries with a quarantine attribute. Remove it manually:
+        
+        ```bash
+        xattr -dr com.apple.quarantine /Applications/Frame.app
+        ```
+      </Step>
+    </Steps>
+
+    #### Option 2: Direct Download
+
+    <Steps>
+      <Step title="Download the DMG">
+        Download the latest `.dmg` file from the [GitHub releases page](https://github.com/66HEX/frame/releases).
+      </Step>
+      <Step title="Install the application">
+        Open the DMG and drag Frame to your Applications folder.
+      </Step>
+      <Step title="Remove quarantine attribute">
+        Open Terminal and run:
+        
+        ```bash
+        xattr -dr com.apple.quarantine /Applications/Frame.app
+        ```
+        
+        This removes the quarantine flag that prevents unsigned applications from running.
+      </Step>
+      <Step title="Launch Frame">
+        You can now launch Frame from your Applications folder or Spotlight.
+      </Step>
+    </Steps>
+
+    <Note>
+      **Apple Silicon Users**: Frame includes native support for VideoToolbox hardware acceleration (H.264 and HEVC encoding) on M-series chips.
+    </Note>
+  </Tab>
+
+  <Tab title="Windows">
+    ### Windows Installation
+
+    <Steps>
+      <Step title="Download the installer">
+        Download the latest `.exe` installer from the [GitHub releases page](https://github.com/66HEX/frame/releases).
+      </Step>
+      <Step title="Run the installer">
+        Double-click the installer to begin installation.
+      </Step>
+      <Step title="Bypass SmartScreen">
+        Windows SmartScreen may prevent the application from starting because it's unsigned.
+        
+        1. Click **"More info"** when the SmartScreen warning appears
+        2. Click **"Run anyway"** to proceed with installation
+      </Step>
+      <Step title="Complete installation">
+        Follow the installation wizard to complete setup.
+      </Step>
+    </Steps>
+
+    <Note>
+      **NVIDIA GPU Users**: Frame supports NVENC hardware acceleration for H.264, HEVC, and AV1 encoding. Ensure you have up-to-date NVIDIA drivers installed.
+    </Note>
+  </Tab>
+
+  <Tab title="Linux">
+    ### Linux Installation
+
+    #### System Requirements
+
+    Frame uses AppImage for distribution, but requires system libraries for UI rendering and media playback:
+
+    - **WebKitGTK 4.1**: For rendering the application UI
+    - **GStreamer**: For media playback in video preview
+    - **XDG Desktop Portal**: For native file dialogs and desktop integration
+    - **Zenity**: Fallback for file dialogs
+
+    <Warning>
+      If Frame crashes when adding a source file, the video preview remains blank, or file dialogs fail to open/theme correctly, you're likely missing required system dependencies.
+    </Warning>
+
+    #### Install Dependencies
+
+    <Tabs>
+      <Tab title="Ubuntu/Debian">
+        ```bash
+        sudo apt update
+        sudo apt install libwebkit2gtk-4.1-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav xdg-desktop-portal xdg-desktop-portal-gtk zenity
+        ```
+      </Tab>
+      <Tab title="Arch Linux">
+        ```bash
+        sudo pacman -S --needed webkit2gtk-4.1 gst-plugins-base gst-plugins-good gst-libav xdg-desktop-portal xdg-desktop-portal-gtk zenity
+        ```
+      </Tab>
+      <Tab title="Fedora">
+        ```bash
+        sudo dnf install webkit2gtk4.1 gstreamer1-plugins-base gstreamer1-plugins-good gstreamer1-libav xdg-desktop-portal xdg-desktop-portal-gtk zenity
+        ```
+      </Tab>
+    </Tabs>
+
+    <Note>
+      **KDE Plasma Users**: Install `xdg-desktop-portal-kde` instead of `xdg-desktop-portal-gtk` to get native Plasma-themed dialogs.
+    </Note>
+
+    #### Install Frame
+
+    <Steps>
+      <Step title="Download the AppImage">
+        Download the latest `.AppImage` file from the [GitHub releases page](https://github.com/66HEX/frame/releases).
+      </Step>
+      <Step title="Make it executable">
+        ```bash
+        chmod +x Frame-*.AppImage
+        ```
+      </Step>
+      <Step title="Run Frame">
+        ```bash
+        ./Frame-*.AppImage
+        ```
+        
+        Or double-click the AppImage file in your file manager.
+      </Step>
+    </Steps>
+
+    #### Alternative: Debian Package
+
+    For Debian-based distributions, you can also install the `.deb` package:
+
+    ```bash
+    sudo dpkg -i frame_*.deb
+    sudo apt-get install -f  # Install dependencies if needed
+    ```
+  </Tab>
+</Tabs>
+
+## Build from Source
+
+For contributors or users who prefer to build Frame themselves:
+
+### Prerequisites
+
+Ensure you have the following installed:
+
+- **Rust**: [Install Rust](https://www.rust-lang.org/tools/install) toolchain
+- **Bun or Node.js**: [Install Bun](https://bun.sh/) (recommended) or Node.js
+- **OS Dependencies**: Follow the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your operating system
+
+### Build Steps
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/66HEX/frame.git
+    cd frame
+    ```
+  </Step>
+  
+  <Step title="Install dependencies">
+    ```bash
+    bun install
+    ```
+    
+    Or with npm:
+    ```bash
+    npm install
+    ```
+  </Step>
+  
+  <Step title="Setup FFmpeg binaries">
+    Frame requires FFmpeg and FFprobe as sidecar binaries. Run the setup script to download the correct versions for your platform:
+    
+    ```bash
+    bun run setup:ffmpeg
+    ```
+  </Step>
+  
+  <Step title="Setup AI upscaler (optional)">
+    For Real-ESRGAN AI upscaling support, download the required models:
+    
+    ```bash
+    bun run setup:upscaler
+    ```
+  </Step>
+  
+  <Step title="Run in development mode">
+    ```bash
+    bun tauri dev
+    ```
+    
+    This launches Frame in development mode with hot reload.
+  </Step>
+  
+  <Step title="Build for production">
+    ```bash
+    bun tauri build
+    ```
+    
+    The compiled application will be in `src-tauri/target/release/bundle/`.
+  </Step>
+</Steps>
+
+<Note>
+  **Development Tip**: The development build includes DevTools and hot module replacement for faster iteration. Production builds are optimized with LTO and stripped symbols for minimal binary size.
+</Note>
+
+## Verification
+
+After installation, verify Frame is working correctly:
+
+1. Launch the application
+2. Add a sample media file using the file dialog or drag-and-drop
+3. Check that the video preview loads (if applicable)
+4. Verify that metadata is detected in the Source tab
+
+If you encounter issues, check the [Troubleshooting section](/quickstart#troubleshooting) or report issues on [GitHub](https://github.com/66HEX/frame/issues).
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="play" href="/quickstart">
+    Learn how to complete your first media conversion
+  </Card>
+  <Card title="Features" icon="sparkles" href="/features">
+    Explore Frame's capabilities and advanced features
+  </Card>
+</CardGroup>

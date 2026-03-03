@@ -1,0 +1,126 @@
+---
+title: Introduction
+description: A high-performance media conversion utility built on Tauri v2 with FFmpeg integration
+---
+
+<img
+  src="/images/frame-preview.png"
+  alt="Frame Application"
+  className="rounded-lg border border-gray-200 dark:border-gray-800"
+/>
+
+## What is Frame?
+
+Frame is a **high-performance media conversion utility** built on the Tauri v2 framework. It provides a native interface for FFmpeg operations, allowing for granular control over video and audio transcoding parameters. The application leverages a Rust-based backend for concurrent task management and process execution, coupled with a Svelte 5 frontend for configuration and state monitoring.
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get up and running with Frame in minutes
+  </Card>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Frame on macOS, Windows, or Linux
+  </Card>
+  <Card title="Features" icon="sparkles" href="/features">
+    Explore Frame's powerful media conversion capabilities
+  </Card>
+  <Card title="API Reference" icon="code" href="/api-reference">
+    Technical documentation for developers
+  </Card>
+</CardGroup>
+
+## Why Frame?
+
+Frame combines the power of FFmpeg with an intuitive desktop interface, making professional media conversion accessible to everyone.
+
+<AccordionGroup>
+  <Accordion title="Native Performance">
+    Built with Rust and Tauri v2, Frame delivers native performance with minimal resource overhead. The async task queue manager ensures efficient concurrent processing while maintaining system responsiveness.
+  </Accordion>
+
+  <Accordion title="Professional Control">
+    Frame exposes granular FFmpeg parameters for complete control over your media conversions. Configure video codecs, bitrate modes, scaling algorithms, audio processing, and metadata—all through an intuitive interface.
+  </Accordion>
+
+  <Accordion title="Hardware Acceleration">
+    Take advantage of hardware-accelerated encoding with support for Apple VideoToolbox (H.264/HEVC), NVIDIA NVENC (H.264/HEVC/AV1), and modern software encoders like SVT-AV1 and VP9.
+  </Accordion>
+
+  <Accordion title="AI Upscaling">
+    Integrated Real-ESRGAN support enables high-quality AI-powered video upscaling at 2x and 4x resolutions, perfect for enhancing lower-resolution content.
+  </Accordion>
+</AccordionGroup>
+
+## Key Capabilities
+
+### Comprehensive Format Support
+
+Frame supports a wide range of modern media formats and codecs:
+
+**Container Formats**: MP4, MKV, WebM, MOV, GIF, MP3, M4A, WAV, FLAC
+
+**Video Codecs**:
+- **Software Encoders**: H.264 (libx264), H.265 (libx265), VP9, ProRes, SVT-AV1
+- **Hardware Encoders**: H.264/HEVC VideoToolbox (Apple Silicon), H.264/HEVC/AV1 NVENC (NVIDIA)
+
+**Audio Codecs**: AAC, AC3 (Dolby Digital), Opus, MP3, ALAC (Apple Lossless), FLAC, PCM (WAV)
+
+### Advanced Processing Features
+
+<CardGroup cols={2}>
+  <Card title="Concurrent Processing" icon="gauge-high">
+    Async task queue manager with configurable concurrency limits (default: 2 simultaneous conversions)
+  </Card>
+  <Card title="Real-time Telemetry" icon="chart-line">
+    Live progress tracking with FFmpeg stderr parsing for accurate percentage and log output
+  </Card>
+  <Card title="Preset Management" icon="bookmark">
+    Save and load reusable conversion profiles for consistent results across projects
+  </Card>
+  <Card title="Metadata Probing" icon="magnifying-glass">
+    Automatic extraction of stream details including codec, duration, bitrate, and channel layout via ffprobe
+  </Card>
+</CardGroup>
+
+### Quality Control
+
+- **Bitrate Control**: Choose between Constant Rate Factor (CRF) for quality-based encoding or Target Bitrate (kbps) for size control
+- **Scaling Algorithms**: Bicubic, Lanczos, Bilinear, and Nearest Neighbor scaling options
+- **Custom Resolutions**: Set precise width and height parameters or use preset resolutions
+- **Frame Rate Control**: Maintain source frame rate or convert to specific FPS values
+
+<Note>
+  Frame uses FFmpeg and Real-ESRGAN as sidecar binaries, ensuring compatibility and easy updates without system-wide FFmpeg installation.
+</Note>
+
+## Technical Stack
+
+Frame leverages modern technologies for maximum performance and developer experience:
+
+### Backend (Rust)
+- **Framework**: Tauri v2 (Rust Edition 2024)
+- **Async Runtime**: Tokio for concurrent I/O operations
+- **Process Management**: tauri-plugin-shell for sidecar execution (FFmpeg/FFprobe)
+- **Serialization**: serde and serde_json for type-safe data handling
+
+### Frontend (Svelte)
+- **Framework**: Svelte 5 with Runes API for reactive state management
+- **Build System**: Vite for fast development and optimized builds
+- **Styling**: Tailwind CSS v4 with custom design system
+- **Internationalization**: Multi-language support with automatic system locale detection
+
+## Get Started
+
+Ready to start converting media files with Frame?
+
+<CardGroup cols={2}>
+  <Card title="Installation Guide" icon="download" href="/installation">
+    Download and install Frame on your platform
+  </Card>
+  <Card title="Quick Start Tutorial" icon="play" href="/quickstart">
+    Complete your first media conversion
+  </Card>
+</CardGroup>
+
+<Warning>
+  **Unsigned Application Notice**: Frame is currently unsigned. macOS users will need to remove the quarantine attribute, and Windows users may need to bypass SmartScreen. See the [Installation Guide](/installation) for details.
+</Warning>
